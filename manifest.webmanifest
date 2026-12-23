@@ -1,0 +1,15 @@
+{
+  "name": "Sift - one engineering idea at a time",
+  "short_name": "Sift",
+  "description": "One engineering idea at a time: 60 to 90 word cards on code craft, system design, debugging, estimation and code review.",
+  "start_url": "/#feed",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fafafa",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,560 @@
+[
+  {
+    "topic": {
+      "slug": "code-craft",
+      "name": "Code Craft",
+      "blurb": "How to write code another engineer can pick up at 2am without swearing. Naming, comments, abstraction, and the habits that keep a codebase readable as it grows."
+    },
+    "cards": [
+      {
+        "slug": "names-are-the-cheapest-documentation",
+        "title": "Names are the cheapest documentation",
+        "idea": "A variable, function or class name is read every time the code is read; a comment is read once. Spend the extra thirty seconds to name the thing for what it means in the problem, not for its type or its shape. If a name needs a comment to explain it, the name is the problem. Good names turn code into something close to prose.",
+        "source": "Clean Code - Robert C. Martin",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "comments-should-say-why",
+        "title": "Comments should say why, never what",
+        "idea": "If a comment restates the code, it will rot the moment the code changes and become a lie that costs more than silence. Comments earn their place by recording what the code cannot: the constraint that forced this order of operations, the bug that made this guard necessary, the trade-off you chose against. Write those down. Delete the rest.",
+        "source": "A Philosophy of Software Design - John Ousterhout",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "deep-modules",
+        "title": "Deep modules beat shallow ones",
+        "idea": "A module should hide a lot behind a small interface. A class with fifteen one-line methods that each pass through to a field has a wide interface and hides nothing, so callers must still understand the internals. Depth is the ratio of useful work done to interface complexity exposed. When you design an API, ask what you can remove from the surface while keeping the power.",
+        "source": "A Philosophy of Software Design - John Ousterhout",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "complexity-creeps-in",
+        "title": "Complexity creeps in, it never arrives",
+        "idea": "No single change makes a system unmaintainable. It goes one small dependency, one special case, one unclear name at a time, each reasonable in isolation. Ousterhout's test is dependency plus obscurity: what you must know to change a line, and how hard it is to find that out. Treat each small addition as if it were the one that tips the system.",
+        "source": "A Philosophy of Software Design - John Ousterhout",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "dry-is-about-knowledge",
+        "title": "DRY is about knowledge, not text",
+        "idea": "Don't Repeat Yourself means one authoritative place for each piece of knowledge in a system, not one copy of each block of characters. Two functions that look identical today can represent different rules that will diverge next month. Sharing them couples the two rules together. Before you extract, ask whether these lines answer the same question.",
+        "source": "The Pragmatic Programmer - Andrew Hunt and David Thomas",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "wrong-abstraction-costs-more",
+        "title": "A wrong abstraction costs more than duplication",
+        "idea": "Sandi Metz's rule: duplication is far cheaper than the wrong abstraction. When a shared helper grows flags for every caller, the next reader must reconstruct which branch applies to them. If a caller needs a different shape, inline the code back into both places and let them diverge. You can re-extract later from evidence; you rarely get the abstraction right on the first guess.",
+        "source": "The Wrong Abstraction - Sandi Metz",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "boy-scout-rule",
+        "title": "Leave it cleaner than you found it",
+        "idea": "Every time you open a file, improve one small thing: a name, a redundant condition, a stale comment. Not a refactor, one improvement. A codebase where every visitor leaves it slightly better stays healthy without anyone scheduling a cleanup quarter. The rule only works if it stays small, so resist turning a one-line fix into an afternoon.",
+        "source": "Clean Code - Robert C. Martin",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "chestertons-fence",
+        "title": "Understand the fence before you remove it",
+        "idea": "If you see a guard clause or a retry loop that looks pointless, assume someone added it for a reason you cannot see yet. Find the commit, the incident, the bug report. Deleting code you do not understand is the fastest way to reintroduce a bug that took a week to diagnose the first time. Understanding first, deleting second.",
+        "source": "Chesterton's fence, via The Pragmatic Programmer - Hunt and Thomas",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "characterization-tests-first",
+        "title": "Pin behaviour before you change it",
+        "idea": "Legacy code usually has no tests, and you cannot refactor safely without them. Michael Feathers' trick: write characterization tests that record what the code does today, wrong behaviour included, then refactor with a safety net. You are not endorsing the behaviour, just freezing it so you notice when it changes. Write the test you wish existed before you touch the file.",
+        "source": "Working Effectively with Legacy Code - Michael Feathers",
+        "evidence": "established"
+      },
+      {
+        "slug": "small-steps-green-tests",
+        "title": "Small steps, tests green between them",
+        "idea": "Refactoring is a sequence of behaviour-preserving transformations, each one so small you can verify it by reading the diff. Fowler's discipline is to keep the test suite green at every step and commit when it is. A big rewrite that runs for days leaves you with two systems and no way to tell which one is correct.",
+        "source": "Refactoring - Martin Fowler",
+        "evidence": "established"
+      },
+      {
+        "slug": "make-illegal-states-unrepresentable",
+        "title": "Make illegal states unrepresentable",
+        "idea": "If a value can be missing, model it as an option rather than a nullable field every caller must remember to check. If two fields must agree, put them in one type that cannot hold a disagreement. Yaron Minsky's phrase points at the real win of a good type system: the compiler rejects whole classes of bug, and no amount of code review does that reliably.",
+        "source": "Effective ML - Yaron Minsky",
+        "evidence": "established"
+      },
+      {
+        "slug": "optimise-for-the-reader",
+        "title": "Optimise for the reader, not the writer",
+        "idea": "Code is written once and read dozens of times, by reviewers, by debuggers, by whoever inherits it. The keystroke you save by abbreviating is paid back by every reader afterwards. That does not mean verbose code: it means the structure, the names and the ordering should let someone follow the logic without holding the whole file in their head.",
+        "source": "Code Complete - Steve McConnell",
+        "evidence": "established"
+      }
+    ]
+  },
+  {
+    "topic": {
+      "slug": "system-design",
+      "name": "System Design",
+      "blurb": "The decisions that get expensive later: consistency, failure, queues, caches and the shape of data at scale. Mostly from Kleppmann, Nygard and Google's SRE books."
+    },
+    "cards": [
+      {
+        "slug": "design-for-failure",
+        "title": "Design for failure, not for uptime",
+        "idea": "Every network call, disk and dependency will fail eventually, and usually in a way you did not plan for. Nygard's shift is to stop designing as if components stay up and start designing what happens when they do not: timeouts, retries, degraded modes, and a defined answer for what the user sees. A system that fails predictably beats one that mostly works until it does not.",
+        "source": "Release It! - Michael Nygard",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "idempotency-keys",
+        "title": "Idempotency keys make retries safe",
+        "idea": "The moment a client can retry, you will process the same request twice: a timeout after the write landed, a user double-clicking, a queue redelivering. Give each logical request a key and make the handler return the original result for a repeat. Then retries become boring, which is the whole point. Do it for anything that moves money, sends a message or changes state you cannot easily undo.",
+        "source": "Designing Data-Intensive Applications - Martin Kleppmann",
+        "evidence": "established"
+      },
+      {
+        "slug": "backpressure",
+        "title": "A queue absorbs a spike, it does not do the work",
+        "idea": "Adding a queue between two services smooths bursts, but the total work is unchanged. If producers keep outpacing consumers, the queue becomes a slow-motion outage: latency climbs, then memory, then the process dies. Decide what happens when the queue is full before it is full: reject, shed load, or drop the oldest. Unbounded queues hide the problem until it is worse.",
+        "source": "Release It! - Michael Nygard",
+        "evidence": "established"
+      },
+      {
+        "slug": "replication-lag-is-a-product-decision",
+        "title": "Replication lag is a product decision",
+        "idea": "Read from a replica and you can read data older than what the user just wrote: the classic bug where a saved profile edit does not appear on refresh. That is not a database problem, it is a promise about what the user will see. Kleppmann's read-your-writes guarantee is usually enough: route a user's reads to the primary for a short window after they write.",
+        "source": "Designing Data-Intensive Applications - Martin Kleppmann",
+        "evidence": "established"
+      },
+      {
+        "slug": "shard-keys-and-hotspots",
+        "title": "Pick the shard key for the traffic, not the table",
+        "idea": "A shard key that spreads rows evenly can still concentrate load if one tenant, one celebrity or one day's data takes most of the requests. Look at the access pattern, not the row count. Skew is normal and needs a plan: split hot keys, add a random suffix, or route the heavy path separately. Repartitioning later means moving live data.",
+        "source": "Designing Data-Intensive Applications - Martin Kleppmann",
+        "evidence": "established"
+      },
+      {
+        "slug": "cache-invalidation-is-the-work",
+        "title": "Caching is easy, invalidation is the work",
+        "idea": "A cache turns a fast question into a stale answer unless you decide exactly when the copy dies. Before adding one, write down the staleness the feature tolerates, what invalidates it, and what happens if invalidation silently fails. TTLs are a blunt but honest tool. Cache-aside with a broken invalidation path is one of the most common sources of bugs that only some users can reproduce.",
+        "source": "Designing Data-Intensive Applications - Martin Kleppmann",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "circuit-breakers",
+        "title": "Trip the breaker before the cascade",
+        "idea": "When a dependency starts timing out, every request thread waits, your own pool exhausts, and a failure in one service becomes an outage in all of them. A circuit breaker cuts calls after a threshold, fails fast for a cooling period, then probes. The user gets a degraded page in milliseconds instead of a spinner until the timeout. Failure stays local.",
+        "source": "Release It! - Michael Nygard",
+        "evidence": "established"
+      },
+      {
+        "slug": "retry-budgets",
+        "title": "Retries multiply load, so budget them",
+        "idea": "If every layer retries three times, a struggling backend can see twenty-seven times the traffic at the worst possible moment. Google's SRE guidance: cap retries per request across the whole stack, add jitter so clients do not synchronise, and treat the retry budget as a shared resource. Retrying harder is not resilience, it is amplification.",
+        "source": "Site Reliability Engineering - Google",
+        "evidence": "established"
+      },
+      {
+        "slug": "littles-law",
+        "title": "Little's law tells you why latency explodes",
+        "idea": "Concurrency equals arrival rate times time in system. If 200 requests per second each take 100ms, you need 20 in flight; past the point where the system can hold them, queueing delay grows without bound. This is why a service looks fine at 60% utilisation and falls over at 85%. Capacity planning is arithmetic, not vibes, and the arithmetic is unforgiving near saturation.",
+        "source": "Little's law, applied in Site Reliability Engineering - Google",
+        "evidence": "established"
+      },
+      {
+        "slug": "four-golden-signals",
+        "title": "Measure latency, traffic, errors and saturation",
+        "idea": "You do not need a hundred dashboards, you need four questions answered for every service: how long requests take, how many arrive, how many fail, and how full it is. Google's SRE book calls these the golden signals. Track latency as a distribution, not an average, because the average hides the users who are waiting ten seconds.",
+        "source": "Site Reliability Engineering - Google",
+        "evidence": "established"
+      },
+      {
+        "slug": "boring-technology",
+        "title": "Spend your innovation budget deliberately",
+        "idea": "Dan McKinley's argument: every new piece of technology costs you operational attention and a learning curve, and you only get so many novel choices before the system becomes a research project. Use boring, well-understood tools for everything that is not your differentiator, and be genuinely novel only where novelty pays. Most teams run out of attention long before they run out of ideas.",
+        "source": "Choose Boring Technology - Dan McKinley",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "schema-evolution",
+        "title": "Change data shapes additively",
+        "idea": "Rolling deploys mean old and new code run at the same time, so every schema change must be readable by both. Add fields with defaults, write to both old and new, migrate readers, then remove the old path. Dropping or renaming a column in one step is how you get a deploy that only breaks for the pods that started thirty seconds ago.",
+        "source": "Designing Data-Intensive Applications - Martin Kleppmann",
+        "evidence": "established"
+      }
+    ]
+  },
+  {
+    "topic": {
+      "slug": "mental-models",
+      "name": "Engineering Mental Models",
+      "blurb": "Lenses for deciding what matters: how complexity compounds, how organisations shape systems, and how to spend effort where it actually moves the outcome."
+    },
+    "cards": [
+      {
+        "slug": "brooks-law",
+        "title": "Adding people to a late project makes it later",
+        "idea": "New engineers must be trained by the people already doing the work, so a late project loses capacity exactly when it needs it most. Communication paths grow roughly with the square of headcount, and the work that can be parallelised is rarely the work that is late. Brooks's law is not an argument against hiring; it is an argument for starting earlier and splitting work better.",
+        "source": "The Mythical Man-Month - Frederick P. Brooks",
+        "evidence": "mixed"
+      },
+      {
+        "slug": "essential-vs-accidental-complexity",
+        "title": "Separate essential difficulty from accidental difficulty",
+        "idea": "Brooks split software difficulty into what is inherent in the problem (the concept, the data, the behaviour) and what comes from our tools and choices (languages, frameworks, environments). Better tools only remove accidental complexity. If a task is hard because the domain is hard, no framework will save you, and pretending otherwise usually adds a layer of accidental complexity on top.",
+        "source": "No Silver Bullet - Frederick P. Brooks",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "conways-law",
+        "title": "Systems copy the shape of the teams that build them",
+        "idea": "Conway observed that a system's architecture tends to mirror the communication structure of the organisation that produced it. Four teams in four buildings produce four services with four integration layers, whether or not that is the right design. The lever works both ways: if you want a different architecture, change the team boundaries, or at least make the desired seams cheap to cross.",
+        "source": "How Do Committees Invent? - Melvin Conway",
+        "evidence": "established"
+      },
+      {
+        "slug": "galls-law",
+        "title": "Complex systems grow from working simple ones",
+        "idea": "John Gall's law: a complex system that works is invariably found to have evolved from a simple system that worked. A complex system designed from scratch never works and cannot be patched into working. This is the argument against the grand rewrite and for shipping the smallest version that runs, then letting structure accrete around something already proven.",
+        "source": "Systemantics - John Gall",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "simple-versus-easy",
+        "title": "Simple and easy are not the same thing",
+        "idea": "Rich Hickey's distinction: simple means one fold, one concern, not interleaved with anything else; easy means nearby and familiar. Easy choices, a framework that does everything, a state object shared across the app, often braid concerns together and make the system harder to reason about. Ask whether a tool is simple, not whether it feels easy on day one.",
+        "source": "Simple Made Easy - Rich Hickey",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "leverage",
+        "title": "Optimise for leverage, not for hours",
+        "idea": "Edmond Lau's measure of engineering effectiveness: the impact of the work divided by the time it takes. A day spent automating a check that saves five engineers ten minutes a week beats a week of heroic firefighting. High-leverage activities are often unglamorous and never urgent: tooling, docs, tests, deleting a feature nobody uses. Pick work by what it unblocks, not by what is loudest.",
+        "source": "The Effective Engineer - Edmond Lau",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "theory-of-constraints",
+        "title": "Improving anything but the bottleneck changes nothing",
+        "idea": "In any pipeline, throughput is set by one constraint at a time. Making the fast stages faster just piles up inventory in front of the slow one. Goldratt's method is to find the constraint, exploit it, subordinate everything else to it, then raise it, at which point a new constraint appears. Most engineering metrics work is wasted because it measures stages nobody is waiting on.",
+        "source": "The Goal - Eliyahu Goldratt",
+        "evidence": "established"
+      },
+      {
+        "slug": "make-the-change-easy",
+        "title": "Make the change easy, then make the easy change",
+        "idea": "Kent Beck's two-step: first restructure the code so the change becomes trivial, with tests still passing and behaviour untouched, then make the trivial change. Doing both at once produces a diff nobody can review and a bug that hides in the restructuring. Reviewers can verify a refactor separately from a behaviour change, which is exactly why they should be separate.",
+        "source": "Kent Beck, on preparing a codebase for change",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "broken-windows",
+        "title": "Neglect spreads faster than discipline",
+        "idea": "The Pragmatic Programmer's broken window: one commented-out block, one skipped test, one TODO from 2019 left in place tells everyone that the standard here is flexible. Entropy is cheap to stop early and expensive to reverse. Fixing the small rot as it appears is not perfectionism, it is the cheapest maintenance you will ever do.",
+        "source": "The Pragmatic Programmer - Andrew Hunt and David Thomas",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "one-way-doors",
+        "title": "Know which decisions you can walk back",
+        "idea": "Bezos's framing: some decisions are two-way doors, cheap to reverse, and should be made fast by the people closest to them; others are one-way doors, expensive or impossible to undo, and deserve deliberation. Most engineering decisions are the first kind, and treating them like the second slows everything down. The skill is telling them apart before you spend the meeting.",
+        "source": "Amazon shareholder letter - Jeff Bezos",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "makers-schedule",
+        "title": "An interruption costs more than its length",
+        "idea": "Paul Graham's maker's schedule: a meeting in the middle of the afternoon splits the day into two pieces too small to hold a hard problem, so the real cost is not thirty minutes but the two hours of context rebuilding on either side. Peopleware makes the same point about flow. Protect long blocks, and batch the small stuff where it cannot fracture them.",
+        "source": "Maker's Schedule, Manager's Schedule - Paul Graham",
+        "evidence": "mixed"
+      },
+      {
+        "slug": "amdahls-law",
+        "title": "Parallelism has a ceiling you can calculate",
+        "idea": "Amdahl's law: if 10% of a job cannot be parallelised, no number of cores gets you below a tenth of the original time. This applies to people as much as processors, and to pipelines as much as code. Before scaling out, find the serial fraction, the shared lock, the one migration everyone waits for. It sets the ceiling for every improvement you make elsewhere.",
+        "source": "Amdahl's law - Gene Amdahl",
+        "evidence": "established"
+      }
+    ]
+  },
+  {
+    "topic": {
+      "slug": "debugging",
+      "name": "Debugging",
+      "blurb": "A method, not a mood. Reproduce, isolate, observe, and verify. Mostly David Agans' nine rules, plus what distributed systems added to them."
+    },
+    "cards": [
+      {
+        "slug": "read-the-error",
+        "title": "Read the error message properly",
+        "idea": "Most bugs are described by the error the moment it appears: the line, the null, the port already in use. Read it slowly, including the parts that look like noise, then read the whole stack trace from the bottom up. The habit that fails is skimming for a familiar word, deciding you know the cause, and spending an hour fixing something the message never said.",
+        "source": "Debugging - David J. Agans",
+        "evidence": "established"
+      },
+      {
+        "slug": "reproduce-before-fixing",
+        "title": "Reproduce it before you fix it",
+        "idea": "A bug you cannot reproduce is a bug you cannot confirm fixed. Spend the time to make it happen on demand: same data, same sequence, same environment, same timing. If it only appears in production, find the smallest input that triggers it and bring it home. Reproduction is the test you will keep, and it is usually more than half of the work.",
+        "source": "Debugging - David J. Agans",
+        "evidence": "established"
+      },
+      {
+        "slug": "quit-thinking-and-look",
+        "title": "Quit thinking and look",
+        "idea": "Agans' rule for the moment you are sure you know the answer: stop reasoning from what the code should do and go look at what it does. Add the log line, print the value, open the network tab. A theory that survives ten minutes of argument but no observation is a guess, and debugging by guesswork is how you change five things and learn nothing.",
+        "source": "Debugging - David J. Agans",
+        "evidence": "established"
+      },
+      {
+        "slug": "divide-and-conquer",
+        "title": "Halve the search space, not the problem",
+        "idea": "Instead of reading code from the top, cut the system in half: is the bad value present before or after this boundary? One check eliminates half the possibilities, and ten checks cover a thousand. The same idea at commit level is git bisect: binary search through history to the change that introduced the bug, which beats reading diffs in hope.",
+        "source": "Debugging - David J. Agans",
+        "evidence": "established"
+      },
+      {
+        "slug": "one-change-at-a-time",
+        "title": "Change one thing at a time",
+        "idea": "Two changes at once means the bug either disappears or persists with no information about which change mattered. Make the smallest edit that could plausibly affect the failure, then re-run the reproduction. It feels slower than the shotgun approach until the first time the shotgun works, you cannot tell which pellet hit, and the bug returns a week later.",
+        "source": "Debugging - David J. Agans",
+        "evidence": "established"
+      },
+      {
+        "slug": "audit-trail",
+        "title": "Keep a log of what you tried",
+        "idea": "Debugging sessions decay: after two hours you cannot remember whether you already restarted the service or whether the config change was before or after the last test. Write down each hypothesis, what you changed, and the result. It stops you re-running dead experiments, and the trail often shows the pattern that ends the session.",
+        "source": "Debugging - David J. Agans",
+        "evidence": "established"
+      },
+      {
+        "slug": "check-the-plug",
+        "title": "Check the boring thing first",
+        "idea": "Agans' rule about the lamp that will not turn on: confirm it is plugged in before you debug the wiring. In software, that means the environment variable, the branch actually deployed, the cache you forgot, the test using a different database than you think. Senior engineers check the boring thing first because they have been embarrassed by it before.",
+        "source": "Debugging - David J. Agans",
+        "evidence": "established"
+      },
+      {
+        "slug": "fresh-view",
+        "title": "Get a fresh view before you get stubborn",
+        "idea": "You stop being able to see your own code after a few hours; every reading confirms the model you already have. Explaining the problem out loud to someone, or to a rubber duck, forces the details into the open, and the missing step often surfaces mid-sentence. A colleague's naive question, why does this even work, is worth more than another hour of staring.",
+        "source": "The Pragmatic Programmer - Hunt and Thomas",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "if-you-didnt-fix-it",
+        "title": "If you did not fix it, it is not fixed",
+        "idea": "A change that makes the symptom disappear is not a fix until you can say why. Random restarts, retries that mask the timeout, and clearing a cache all buy silence, and the bug comes back with a worse blast radius. Verify with the original reproduction, then explain the mechanism. If you cannot explain it, you have moved the failure, not removed it.",
+        "source": "Debugging - David J. Agans",
+        "evidence": "established"
+      },
+      {
+        "slug": "hunt-the-broken-assumption",
+        "title": "Find the assumption that broke",
+        "idea": "Every bug is a place where reality diverged from what the code assumed: the response was not JSON, the list was empty, the clock moved backwards, the user clicked twice. Andreas Zeller's method is to walk the cause-effect chain from the failure backwards, asking at each step which assumption held. The bug lives at the first link where it did not.",
+        "source": "Why Programs Fail - Andreas Zeller",
+        "evidence": "established"
+      },
+      {
+        "slug": "heisenbugs-need-observability",
+        "title": "Intermittent bugs need evidence, not retries",
+        "idea": "A bug that appears once in a thousand requests will not be caught by adding a print and hoping. It needs data you already collect: structured logs with a request id, traces across services, and metrics that show what differed on the slow path. Build the observability before the incident if you can, because the reproduction you want is the one that just happened in production.",
+        "source": "Site Reliability Engineering - Google",
+        "evidence": "established"
+      },
+      {
+        "slug": "blame-your-code-first",
+        "title": "Assume your code is wrong, not the library",
+        "idea": "The framework, the database and the language are used by millions of people; your integration of them is used by you. Start from the assumption that you are holding the API wrong, that your data violates a constraint you forgot, that your assumption about ordering is wrong. It is not always your bug, but checking your side first is faster than reading someone else's source.",
+        "source": "Debugging - David J. Agans",
+        "evidence": "practitioner"
+      }
+    ]
+  },
+  {
+    "topic": {
+      "slug": "estimation",
+      "name": "Estimation and Planning",
+      "blurb": "Why every estimate is optimistic, what to do about it, and how to plan work you have never done before without lying to anyone."
+    },
+    "cards": [
+      {
+        "slug": "planning-fallacy",
+        "title": "Everyone underestimates, including you",
+        "idea": "Kahneman and Tversky's planning fallacy: people predict how long a task will take from the best-case path, ignoring how the last ten similar tasks actually went. The bias is not fixed by trying harder or being more careful; it is fixed by looking outward at reference cases instead of inward at the plan. Assume the surprising thing will happen, because it reliably does.",
+        "source": "Thinking, Fast and Slow - Daniel Kahneman",
+        "evidence": "established"
+      },
+      {
+        "slug": "reference-class",
+        "title": "Estimate from what happened last time",
+        "idea": "Instead of decomposing the new feature and adding up ideal hours, find three similar things your team shipped and look at how long they really took. That is reference class forecasting, and it beats expert intuition because it includes the interruptions, the review cycles and the bug that ate a week. The past is a biased but honest witness.",
+        "source": "Thinking, Fast and Slow - Daniel Kahneman",
+        "evidence": "established"
+      },
+      {
+        "slug": "cone-of-uncertainty",
+        "title": "Early estimates are allowed to be wrong",
+        "idea": "McConnell's cone of uncertainty: at project start, an estimate can be off by a factor of four in either direction, and it narrows only as decisions get made and unknowns retire. Precision early on is theatre. Give a range, say what would narrow it, and re-estimate when the unknowns resolve instead of defending a number you invented in week one.",
+        "source": "Software Estimation - Steve McConnell",
+        "evidence": "established"
+      },
+      {
+        "slug": "ranges-not-points",
+        "title": "Give a range, not a point",
+        "idea": "A single number carries false precision and invites the reader to treat it as a promise. A range with a confidence level, three to five days, most likely four, tells the truth: there is a distribution and you are describing it. When someone needs a date, convert the range into a date with a stated probability, and say what you would cut to make the early end.",
+        "source": "Software Estimation - Steve McConnell",
+        "evidence": "established"
+      },
+      {
+        "slug": "small-tasks",
+        "title": "Anything bigger than a day is a guess",
+        "idea": "Estimates get dramatically better as work gets smaller, because small tasks have fewer hidden paths. Break a two-week feature into pieces of half a day to two days, estimate those, and let the sum surprise you. The breakdown also shows which part is the actual risk, which is usually not the part the plan was built around.",
+        "source": "Software Estimation - Steve McConnell",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "limit-work-in-progress",
+        "title": "Starting more work finishes less",
+        "idea": "Throughput is set by the queue, not by how many things are in flight. With five items started and two people, everything waits behind everything else, and average completion time climbs even though nobody is idle. Limiting work in progress feels counterproductive and is one of the few changes that reliably shortens delivery time, because it stops the context switching.",
+        "source": "Making Work Visible - Dominica DeGrandis",
+        "evidence": "established"
+      },
+      {
+        "slug": "estimates-are-not-commitments",
+        "title": "An estimate is not a promise",
+        "idea": "The moment an estimate becomes a commitment, the honest answer stops being available: people pad, hide risk, and report progress against the plan rather than reality. Keep the two words separate. Say what you think it will take, then separately agree what you will commit to deliver by when, and what gets cut if it slips.",
+        "source": "Software Estimation - Steve McConnell",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "calibrate-with-actuals",
+        "title": "Track what actually happened",
+        "idea": "You cannot improve estimates you never compare to reality. Record the estimate when work starts and the actual when it ends, then look at the ratio across ten items. Most teams discover a consistent multiplier, often 1.5 to 2.5. Applying your own historical factor is unglamorous and more accurate than any technique you will read about.",
+        "source": "Evidence-Based Scheduling - Joel Spolsky",
+        "evidence": "established"
+      },
+      {
+        "slug": "the-90-percent-trap",
+        "title": "Ninety percent done is the expensive half",
+        "idea": "The last ten percent is where integration, permissions, empty states, error paths and the thing nobody thought about live. A task reported at 90% for two weeks is not almost finished; it is unstarted on the part that turns out to matter. Track what is demonstrably working end to end rather than percent complete, which is a feeling with a number attached.",
+        "source": "The Mythical Man-Month - Frederick P. Brooks",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "fixed-time-fixed-scope",
+        "title": "You cannot fix time, scope and quality at once",
+        "idea": "Pick two. When a date is fixed and the scope is fixed, quality is the variable that moves, and it moves silently: tests skipped, edge cases dropped, the cleanup deferred. Shape Up's alternative is to fix time and appetite, then let scope flex within it. Whichever you choose, say out loud which one is allowed to give.",
+        "source": "Shape Up - Ryan Singer",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "budget-the-unplanned",
+        "title": "Unplanned work is work",
+        "idea": "Support tickets, incidents, dependency upgrades and the request from sales all consume capacity, and a plan that assumes a clean week is wrong every week. Measure how much of the last month went to unplanned work, then reserve that share instead of pretending it will not happen. Teams that do not budget it quietly borrow from the roadmap and call it a slip.",
+        "source": "Making Work Visible - Dominica DeGrandis",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "cycle-time-over-velocity",
+        "title": "Measure how long work takes, not how much you start",
+        "idea": "Velocity counts items finished per sprint, which teams can inflate by cutting everything small. Cycle time, the time from starting an item to shipping it, is harder to game and closer to what stakeholders feel. The DORA research found lead time and deployment frequency among the strongest predictors of delivery performance, and neither depends on story points.",
+        "source": "Accelerate - Forsgren, Humble and Kim",
+        "evidence": "established"
+      }
+    ]
+  },
+  {
+    "topic": {
+      "slug": "code-review",
+      "name": "Code Review",
+      "blurb": "How to catch real defects without becoming a gate everyone routes around. Mostly Google's published review practices, plus the SmartBear study on reviewer attention."
+    },
+    "cards": [
+      {
+        "slug": "design-before-style",
+        "title": "Review the design first, the semicolons last",
+        "idea": "The expensive mistakes are structural: the wrong abstraction, a change in the wrong layer, a hidden coupling, a missing error path. Comment on those before you mention formatting, because a wall of style notes tells the author the design passed. Google's guide puts it plainly: look for the change to make the codebase better in design, then move to the details.",
+        "source": "Google's Code Review Developer Guide",
+        "evidence": "established"
+      },
+      {
+        "slug": "small-diffs",
+        "title": "Keep reviews to a few hundred lines",
+        "idea": "SmartBear's study of review data found defect detection falls off sharply past a few hundred lines, and reviewers start skimming rather than reading. A 2000-line change is not reviewed, it is approved. Split work into reviewable pieces even when it costs a little more coordination, because an unreviewed merge costs far more later.",
+        "source": "Best Kept Secrets of Peer Code Review - Jason Cohen",
+        "evidence": "established"
+      },
+      {
+        "slug": "attention-has-a-clock",
+        "title": "Reviewer attention expires in about an hour",
+        "idea": "The same study found that after roughly sixty minutes, a reviewer finds fewer and fewer defects per line while still feeling productive. Long review sessions are worse than short ones spread out. If a change needs more than an hour, it needs splitting, or a second reviewer with fresh eyes on the second half.",
+        "source": "Best Kept Secrets of Peer Code Review - Jason Cohen",
+        "evidence": "established"
+      },
+      {
+        "slug": "fast-turnaround",
+        "title": "Review speed is a delivery metric",
+        "idea": "A change waiting two days for review blocks the author, invites merge conflicts and encourages bigger batches. Google's guidance is to respond within a day, ideally much sooner, and Accelerate found fast review correlates with higher delivery performance. Being a good reviewer is mostly being a responsive one.",
+        "source": "Software Engineering at Google - Winters, Manshreck and Wright",
+        "evidence": "established"
+      },
+      {
+        "slug": "label-the-nits",
+        "title": "Label a nit as a nit",
+        "idea": "If every comment carries the same weight, the author cannot tell which ones block the merge and which are taste. Prefix the optional ones, Google's convention is Nit:, or say outright that this is not a blocker. It respects the author's judgement and gets the change merged without a five-round debate about variable names.",
+        "source": "Google's Code Review Developer Guide",
+        "evidence": "established"
+      },
+      {
+        "slug": "ask-dont-tell",
+        "title": "Ask a question instead of issuing a verdict",
+        "idea": "What happens if this list is empty? invites the author to think; this is wrong invites them to defend. Questions also cover you when you are missing context the author has. Keep the question genuinely open, and follow it with your concern, so it does not read as a passive-aggressive quiz.",
+        "source": "Google's Code Review Developer Guide",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "review-the-tests",
+        "title": "Read the tests as carefully as the code",
+        "idea": "A test that asserts nothing, mocks the thing under test, or passes for the wrong reason is worse than no test: it buys false confidence. Check that the new test fails without the fix, that it exercises the actual bug, and that the assertions are specific. Tests are the part of the diff most likely to be skimmed and most likely to be wrong.",
+        "source": "Software Engineering at Google - Winters, Manshreck and Wright",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "automate-the-mechanical",
+        "title": "Do not spend human attention on what a machine checks",
+        "idea": "Formatting, import order, lint rules, type errors and obvious security patterns belong in CI, where they are consistent, instant and unemotional. Every comment a tool could have made is a minute of reviewer attention spent on something that will not cause an incident. Automate the mechanical, and reserve the human for judgement.",
+        "source": "Software Engineering at Google - Winters, Manshreck and Wright",
+        "evidence": "established"
+      },
+      {
+        "slug": "approve-on-improvement",
+        "title": "Approve when it improves the code, not when it is perfect",
+        "idea": "Google's standard is that a reviewer should approve once the change definitely improves the health of the codebase, even if it is not how they would have written it. Waiting for perfection stalls work and teaches authors to avoid review. Perfectionism in review is usually about the reviewer's comfort, not the code.",
+        "source": "Google's Code Review Developer Guide",
+        "evidence": "established"
+      },
+      {
+        "slug": "self-review-first",
+        "title": "Review your own diff before you ask anyone else",
+        "idea": "Open the diff and read it as a stranger: leftover debug prints, an unrelated file, a comment that no longer matches, a rename that slipped in. Ten minutes of self-review removes the noise that wastes a reviewer's hour, and it is the cheapest review you will ever get. It also catches the embarrassing things before someone else does.",
+        "source": "The Pragmatic Programmer - Hunt and Thomas",
+        "evidence": "practitioner"
+      },
+      {
+        "slug": "explain-the-why",
+        "title": "Put the reasoning in the description",
+        "idea": "A reviewer reading the diff can see what changed; what they cannot see is why this approach, what you rejected, and what you are unsure about. A short description with the problem, the chosen approach and the risk areas turns a review into a focused check instead of an archaeology exercise, and it becomes the commit message future readers will rely on.",
+        "source": "Google's Code Review Developer Guide",
+        "evidence": "established"
+      },
+      {
+        "slug": "one-owner",
+        "title": "One accountable reviewer beats five opinions",
+        "idea": "Review by committee produces contradictory comments, long threads and a diff nobody feels responsible for approving. Name one owner who must approve, and let others comment without holding the merge. Clear ownership keeps turnaround short and makes the quality bar a person's judgement rather than a negotiation.",
+        "source": "Software Engineering at Google - Winters, Manshreck and Wright",
+        "evidence": "practitioner"
+      }
+    ]
+  }
+]

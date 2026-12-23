@@ -1,0 +1,15 @@
+{
+  "name": "sift",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sift - one engineering idea at a time. A static idea-card reader for developers, part of DevBench.",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && python3 -m http.server 8080 --directory dist",
+    "check": "node build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

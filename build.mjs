@@ -101,7 +101,7 @@ ${urls
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site.baseUrl}/sitemap.xml\n`);
 
 /* ---------- static assets ---------- */
-for (const f of ["style.css", "app.js", "icon.svg", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"]) {
+for (const f of ["style.css", "app.js", "icon.svg", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "ads.txt"]) {
   copyFileSync(join(root, f), join(dist, f));
 }
 

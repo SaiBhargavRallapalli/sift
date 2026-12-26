@@ -24,6 +24,7 @@ function header(site, active) {
     <nav class="site-nav" aria-label="Main">
       ${link("/#feed", "Feed", "feed")}
       ${link("/#daily", "Daily five", "daily")}
+      ${link("/#review", "Review", "review")}
       ${link("/#library", "Library", "library")}
       ${link("/topics/", "Topics", "topics")}
     </nav>
@@ -41,7 +42,7 @@ function footer(site) {
 </footer>`;
 }
 
-export function layout({ site, title, description, path, body, bodyClass = "", script = true, jsonLd = null }) {
+export function layout({ site, title, description, path, body, bodyClass = "", script = true, jsonLd = null, ads = true }) {
   const canonical = site.baseUrl + path;
   const fullTitle = title ? `${title} | ${site.name}` : `${site.name} - ${site.tagline}`;
   return `<!doctype html>
@@ -65,6 +66,8 @@ export function layout({ site, title, description, path, body, bodyClass = "", s
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Sift">
 <link rel="stylesheet" href="/style.css">
+${ads ? `<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6450653669194686" crossorigin="anonymous"></script>` : ""}
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ""}
 </head>
 <body class="${bodyClass}">
@@ -162,6 +165,20 @@ export function feedPage({ site, topics, cards }) {
     <div id="library-list" class="library-list"></div>
     <p class="hint" id="library-empty" hidden>Nothing saved yet. Tap Save on any card and it lands here.</p>
   </section>
+
+  <section class="view" id="view-review" hidden>
+    <div class="library-head">
+      <div>
+        <p class="eyebrow">Spaced review</p>
+        <h1>Bring it back</h1>
+      </div>
+      <div class="streak" id="review-count"></div>
+    </div>
+    <p class="lede" id="review-lede">Saved ideas come back after a day, then three days, a week and a month.</p>
+    <div class="deck" id="review-deck"></div>
+    <div class="feed-actions" id="review-actions"></div>
+    <p class="hint" id="review-status"></p>
+  </section>
 </main>
 <script>window.__SIFT__ = ${JSON.stringify(payload).replace(/</g, "\\u003c")};</script>`;
   return layout({
@@ -174,28 +191,45 @@ export function feedPage({ site, topics, cards }) {
   });
 }
 
+function readingTime(card) {
+  const text = [card.idea, card.story || "", ...(card.try || [])].join(" ");
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  const minutes = Math.max(1, Math.round(words / 200));
+  return minutes + " min read";
+}
+
 /* ---------- idea page ---------- */
 export function ideaPage({ site, card, related, prev, next }) {
   const ev = EVIDENCE[card.evidence] || EVIDENCE.practitioner;
   const body = `<main class="wrap page">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">${esc(site.name)}</a><span aria-hidden="true">/</span><a href="/topic/${card.topic}">${esc(card.topicName)}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(card.title)}</span></nav>
   <article class="idea-article">
-    <div class="chips">${topicChip(card)}<span class="chip ${ev.cls}">${ev.label}</span></div>
+    <p class="hook">One idea, sixty seconds<span class="hook-dot">·</span>${readingTime(card)}</p>
     <h1>${esc(card.title)}</h1>
-    <p class="idea-body">${esc(card.idea)}</p>
-    <p class="source-line">From: <strong>${esc(card.source)}</strong></p>
-    <div class="article-actions">
-      <button class="btn primary" data-save="${card.slug}" type="button">Save this idea</button>
-      <a class="btn ghost" href="/#feed">Read in the feed</a>
-    </div>
+    <div class="chips">${topicChip(card)}<span class="chip ${ev.cls}">${ev.label}</span></div>
+    ${card.story ? `<section class="block"><h2>The story</h2><p>${esc(card.story)}</p></section>` : ""}
+    <section class="block">
+      <h2>The idea</h2>
+      <p class="idea-body">${esc(card.idea)}</p>
+      <p class="source-line">From: <strong>${esc(card.source)}</strong></p>
+    </section>
+    ${card.try && card.try.length ? `<section class="block"><h2>Try it today</h2><ol class="try-list">${card.try.map((t) => `<li>${esc(t)}</li>`).join("")}</ol></section>` : ""}
+    <section class="block fade-block">
+      <h2>Don't let it fade</h2>
+      <p>Save it and Sift brings it back after a day, then three days, a week and a month. Four short reviews and it stays with you.</p>
+      <div class="article-actions">
+        <button class="btn primary" data-save="${card.slug}" type="button">Save this idea</button>
+        <a class="btn ghost" href="/#review">Review saved ideas</a>
+      </div>
+    </section>
   </article>
 
   <section class="related">
-    <h2>More on ${esc(card.topicName)}</h2>
+    <h2>Keep going</h2>
     <ul class="related-list">
       ${related
         .map(
-          (r) => `<li><a href="/idea/${r.slug}"><span class="related-title">${esc(r.title)}</span><span class="related-source">${esc(r.source)}</span></a></li>`
+          (r) => `<li><a href="/idea/${r.slug}"><span class="related-title">${esc(r.title)}</span><span class="related-meta"><span class="related-topic">${esc(r.topicName)}</span>${esc(r.source)}</span></a></li>`
         )
         .join("\n      ")}
     </ul>
@@ -266,7 +300,7 @@ export function topicsIndexPage({ site, topics }) {
   <header class="topic-head">
     <p class="eyebrow">Browse</p>
     <h1>All topics</h1>
-    <p class="lede">Six areas of engineering practice, ${topics.reduce((n, t) => n + t.count, 0)} ideas. Every idea has its own page, so you can link to it or find it again.</p>
+    <p class="lede">${topics.length} areas of engineering practice, ${topics.reduce((n, t) => n + t.count, 0)} ideas. Every idea has its own page, so you can link to it or find it again.</p>
   </header>
   <div class="topic-grid">
     ${topics
@@ -300,5 +334,5 @@ export function notFoundPage({ site }) {
     <p><a class="btn primary" href="/">Back to the feed</a> <a class="btn ghost" href="/topics/">Browse topics</a></p>
   </header>
 </main>`;
-  return layout({ site, title: "Not found", description: "Page not found.", path: "/404", body, bodyClass: "error" });
+  return layout({ site, title: "Not found", description: "Page not found.", path: "/404", body, bodyClass: "error", ads: false });
 }

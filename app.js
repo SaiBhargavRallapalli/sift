@@ -3,7 +3,7 @@
   "use strict";
 
   var DATA = window.__SIFT__ || null;
-  var K = { topics: "sift.topics", saved: "sift.saved", streak: "sift.streak", daily: "sift.daily" };
+  var K = { topics: "sift.topics", saved: "sift.saved", streak: "sift.streak", daily: "sift.daily", reviews: "sift.reviews" };
   var EV = {
     established: ["Well established", "ev-established"],
     mixed: ["Mixed evidence", "ev-mixed"],
@@ -75,6 +75,8 @@
     if (i === -1) list.unshift(slug);
     else list.splice(i, 1);
     write(K.saved, list);
+    if (i === -1) scheduleReview(slug);
+    else clearReview(slug);
     document.dispatchEvent(new CustomEvent("sift:saved", { detail: { slug: slug, saved: i === -1 } }));
     return i === -1;
   }
@@ -113,6 +115,7 @@
     feed: document.getElementById("view-feed"),
     daily: document.getElementById("view-daily"),
     library: document.getElementById("view-library"),
+    review: document.getElementById("view-review"),
   };
   var cards = DATA.cards;
   var topics = DATA.topics;
@@ -157,6 +160,9 @@
     } else if (h === "library") {
       renderLibrary();
       showView("library");
+    } else if (h === "review") {
+      renderReview();
+      showView("review");
     } else if (h === "onboarding") {
       renderOnboarding();
       showView("onboarding");
@@ -223,7 +229,7 @@
       "<h2>" + esc(card.title) + "</h2>" +
       '<p class="idea-body">' + esc(card.idea) + "</p>" +
       '<p class="source-line">From: <strong>' + esc(card.source) + "</strong></p>" +
-      '<div class="card-foot"><span>' + (mode === "daily" ? "Today's five" : "Idea " + position + " of " + total) +
+      '<div class="card-foot"><span>' + (mode === "daily" ? "Today's five" : mode === "review" ? "Review " + position + " of " + total : "Idea " + position + " of " + total) +
       '</span><a href="/idea/' + esc(card.slug) + '">Open its page &rarr;</a></div>'
     );
   }
@@ -363,7 +369,87 @@
       daily.index = Math.min(st.seen.length, list.length - 1);
       renderDaily();
     });
-    status.textContent = state.seen.length + " of " + list.length + " read today.";
+    var dueCount = dueReviews().length;
+    status.textContent = state.seen.length + " of " + list.length + " read today." +
+      (dueCount ? " " + dueCount + " saved idea" + (dueCount === 1 ? "" : "s") + " due for review." : "");
+  }
+
+
+  /* ---------- spaced review: 1 day, 3 days, 1 week, 1 month ---------- */
+  var INTERVALS = [1, 3, 7, 30];
+
+  function reviewStore() {
+    var v = read(K.reviews, {});
+    return v && typeof v === "object" ? v : {};
+  }
+  function scheduleReview(slug) {
+    var store = reviewStore();
+    store[slug] = { stage: 0, due: dayShift(todayKey(), INTERVALS[0]), added: todayKey() };
+    write(K.reviews, store);
+  }
+  function clearReview(slug) {
+    var store = reviewStore();
+    if (store[slug]) { delete store[slug]; write(K.reviews, store); }
+  }
+  function dueReviews() {
+    var store = reviewStore();
+    var today = todayKey();
+    return Object.keys(store)
+      .filter(function (slug) { return bySlug[slug] && store[slug].due <= today; })
+      .sort(function (a, b) { return store[a].due < store[b].due ? -1 : 1; })
+      .map(function (slug) { return bySlug[slug]; });
+  }
+  function bumpReview(slug, remembered) {
+    var store = reviewStore();
+    var entry = store[slug] || { stage: 0 };
+    if (remembered) entry.stage = Math.min((entry.stage || 0) + 1, INTERVALS.length - 1);
+    else entry.stage = 0;
+    entry.due = dayShift(todayKey(), INTERVALS[entry.stage]);
+    store[slug] = entry;
+    write(K.reviews, store);
+  }
+
+  function renderReview() {
+    var deck = document.getElementById("review-deck");
+    var actions = document.getElementById("review-actions");
+    var status = document.getElementById("review-status");
+    var countEl = document.getElementById("review-count");
+    var due = dueReviews();
+    var saved = savedList().filter(function (s) { return bySlug[s]; });
+    countEl.innerHTML = '<span class="review-due"><strong>' + due.length + '</strong><span>due</span></span>';
+
+    if (!saved.length) {
+      deck.innerHTML = '<div class="card empty-state"><h2>Nothing saved yet</h2><p class="lede">Save an idea from the feed and it comes back here after a day, then three days, a week and a month.</p></div>';
+      actions.innerHTML = '<a class="btn primary" href="/#feed">Open the feed</a>';
+      status.textContent = "";
+      return;
+    }
+    if (!due.length) {
+      var store = reviewStore();
+      var next = Object.keys(store).filter(function (s) { return bySlug[s]; })
+        .map(function (s) { return store[s].due; }).sort()[0];
+      deck.innerHTML = '<div class="card empty-state"><h2>Nothing due today</h2><p class="lede">' + saved.length +
+        ' saved. ' + (next ? "Next review on " + next + "." : "") + ' The daily five is waiting in the meantime.</p></div>';
+      actions.innerHTML = '<a class="btn primary" href="/#daily">Daily five</a><a class="btn ghost" href="/#library">Library</a>';
+      status.textContent = "";
+      return;
+    }
+    var card = due[0];
+    var entry = reviewStore()[card.slug] || { stage: 0 };
+    var round = (entry.stage || 0) + 1;
+    deck.innerHTML = '<article class="card">' + cardMarkup(card, round, INTERVALS.length, "review") + "</article>";
+    actions.innerHTML =
+      '<button class="btn ghost" type="button" id="review-again">Not yet</button>' +
+      '<button class="btn primary" type="button" id="review-got">Got it</button>';
+    document.getElementById("review-got").addEventListener("click", function () {
+      bumpReview(card.slug, true);
+      renderReview();
+    });
+    document.getElementById("review-again").addEventListener("click", function () {
+      bumpReview(card.slug, false);
+      renderReview();
+    });
+    status.textContent = due.length + " due · round " + round + " of " + INTERVALS.length + " for this idea.";
   }
 
   /* ---------- library ---------- */
@@ -435,6 +521,12 @@
     }, 0);
   }
 
+  function wireReview() {
+    document.addEventListener("sift:saved", function () {
+      if (document.body.dataset.view === "review") renderReview();
+    });
+  }
+
   function wireLibrary() {
     document.getElementById("export-btn").addEventListener("click", exportLibrary);
     document.getElementById("library-search").addEventListener("input", renderLibrary);
@@ -445,6 +537,7 @@
   wireSaveButtons();
   wireFeed();
   wireLibrary();
+  wireReview();
   if (!selectedTopics()) {
     renderOnboarding();
     showView("onboarding");
